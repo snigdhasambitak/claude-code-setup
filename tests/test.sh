@@ -62,7 +62,7 @@ grep -q "blocked, possible secret in: projects/-Users-me-code-shop-api/memory/re
 git -C "$C" checkout -q -- projects/-Users-me-code-shop-api/memory/release-flow.md
 
 git -C "$C" remote set-url origin "$WORK/offline.git"
-echo "- [Offline note](offline.md) — written on a plane" >> "$C/projects/-Users-me-code-shop-api/memory/MEMORY.md"
+echo "- [Offline note](offline.md): written on a plane" >> "$C/projects/-Users-me-code-shop-api/memory/MEMORY.md"
 "$C/sync/push.sh"
 grep -q "push failed" "$CLAUDE_SYNC_LOG" && ok "an offline push is logged, the commit stays local" || fail "offline push logged"
 git -C "$C" remote set-url origin "$WORK/remote.git"
