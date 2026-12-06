@@ -1,0 +1,1 @@
+{"context": "Ticket SHOP-150. The finance export showed 19.9 instead of 19.90 and their spreadsheet import rejected it. This is a follow-up to SHOP-99, which moved prices to cents.", "ticket": "SHOP-150", "must_mention": [["export", "csv"], ["decimal", "19.90", "two digits", "cents", "format"]]}

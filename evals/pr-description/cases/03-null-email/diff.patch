@@ -1,0 +1,9 @@
+diff --git a/shop/signup.py b/shop/signup.py
+--- a/shop/signup.py
++++ b/shop/signup.py
+@@ -20,7 +20,9 @@ def create_account(form: dict) -> Account:
+-    email = form["email"].strip().lower()
++    email = (form.get("email") or "").strip().lower()
++    if not email:
++        raise ValidationError("email is required")
+     return Account.create(email=email, name=form.get("name", ""))

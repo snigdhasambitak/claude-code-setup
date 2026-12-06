@@ -1,0 +1,14 @@
+{"type": "user", "timestamp": "2026-12-04T09:01:00Z", "message": {"role": "user", "content": "Add a retry to the payment client for 503s."}}
+{"type": "user", "timestamp": "2026-12-04T09:01:00Z", "message": {"role": "user", "content": [{"type": "tool_result", "content": "secret tool output"}]}}
+{"type": "user", "timestamp": "2026-12-04T09:20:00Z", "message": {"role": "user", "content": "No, do not retry POSTs without the idempotency key. We double charged a customer once."}}
+{"type": "user", "timestamp": "2026-12-04T09:20:00Z", "message": {"role": "user", "content": [{"type": "tool_result", "content": "secret tool output"}]}}
+{"type": "user", "timestamp": "2026-12-04T10:05:00Z", "message": {"role": "user", "content": "Run the tests before you tell me it works. You said done and two tests were red."}}
+{"type": "user", "timestamp": "2026-12-04T10:05:00Z", "message": {"role": "user", "content": [{"type": "tool_result", "content": "secret tool output"}]}}
+{"type": "user", "timestamp": "2026-12-04T13:40:00Z", "message": {"role": "user", "content": "Write the release notes for v2.3.0. Group by feature, fix, chore. Leave out dependency bumps."}}
+{"type": "user", "timestamp": "2026-12-04T13:40:00Z", "message": {"role": "user", "content": [{"type": "tool_result", "content": "secret tool output"}]}}
+{"type": "user", "timestamp": "2026-12-04T16:10:00Z", "message": {"role": "user", "content": "Again: run the tests before you say done."}}
+{"type": "user", "timestamp": "2026-12-04T16:10:00Z", "message": {"role": "user", "content": [{"type": "tool_result", "content": "secret tool output"}]}}
+{"type": "user", "timestamp": "2026-12-04T16:30:00Z", "message": {"role": "user", "content": "Release notes for v2.3.1 please, same format as this morning, no dependency bumps."}}
+{"type": "user", "timestamp": "2026-12-04T16:30:00Z", "message": {"role": "user", "content": [{"type": "tool_result", "content": "secret tool output"}]}}
+{"type": "user", "timestamp": "2026-12-03T11:00:00Z", "message": {"role": "user", "content": "An older prompt from yesterday."}}
+{"type": "user", "timestamp": "2026-12-03T11:00:00Z", "message": {"role": "user", "content": [{"type": "tool_result", "content": "secret tool output"}]}}

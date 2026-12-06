@@ -79,4 +79,39 @@ grep -q "Offline note" "$WORK/restore/projects/-Users-me-code-shop-api/memory/ME
 out="$(python3 "$REPO/scripts/startup-tokens.py" "$REPO/tests/fixtures/projects")"
 grep -q "^2026-11         3   32503  31204$" <<<"$out" && ok "startup-tokens reads only the first request of each session" || fail "startup-tokens: $out"
 
+HOOKS="$REPO/examples/feature-tests/.claude/hooks"
+proj="$WORK/hookproj"
+git init -q "$proj"
+expect() { # branch command want_exit
+  git -C "$proj" symbolic-ref HEAD "refs/heads/$1"
+  printf '{"tool_input":{"command":"%s"}}' "$2" | CLAUDE_PROJECT_DIR="$proj" python3 "$HOOKS/no-push-to-main.py" 2>/dev/null && got=0 || got=$?
+  [ "$got" = "$3" ] || fail "push guard on $1: '$2' gave $got, want $3"
+}
+expect main "git push origin main" 2
+expect main "git push" 2
+expect main "git push -u origin HEAD" 2
+expect main "git push origin feature/x" 0
+expect feature/x "git push" 0
+expect feature/x "git push origin HEAD:main" 2
+expect feature/x "make test && git push origin main" 2
+expect feature/x "ls -la" 0
+ok "push guard blocks every push to main and nothing else"
+
+cp -R "$REPO/examples/feature-tests" "$WORK/cart"
+(cd "$WORK/cart" && echo '{"stop_hook_active":false}' | CLAUDE_PROJECT_DIR="$WORK/cart" .claude/hooks/run-tests.sh) || fail "stop hook passes a green suite"
+sed -i.bak 's/i.unit_price_cents \* i.quantity/i.unit_price_cents/' "$WORK/cart/cart.py"
+code=0; msg="$(cd "$WORK/cart" && echo '{"stop_hook_active":false}' | CLAUDE_PROJECT_DIR="$WORK/cart" .claude/hooks/run-tests.sh 2>&1)" || code=$?
+[ "$code" = 2 ] && grep -q "test_sums_price_times_quantity" <<<"$msg" && ok "stop hook blocks a red suite and names the failing test" || fail "stop hook on red suite gave $code"
+(cd "$WORK/cart" && echo '{"stop_hook_active":true}' | CLAUDE_PROJECT_DIR="$WORK/cart" .claude/hooks/run-tests.sh) && ok "stop hook lets go on the second stop, so it cannot loop" || fail "stop hook loop guard"
+
+for c in "$REPO"/evals/pr-description/cases/*/; do python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$c/case.json"; done
+printf 'SHOP-142: Require an email address at signup\n\nSignups without an email crashed. A missing email now returns a validation error.\n' > "$WORK/good.md"
+printf 'Added retry logic\n\n- Changed shop/payments/client.py\n' > "$WORK/bad.md"
+python3 "$REPO/evals/pr-description/grade.py" "$REPO/evals/pr-description/cases/03-null-email/case.json" "$WORK/good.md" | grep -qv false && \
+python3 "$REPO/evals/pr-description/grade.py" "$REPO/evals/pr-description/cases/01-retry-503/case.json" "$WORK/bad.md" | grep -q false && \
+  ok "the eval grader passes a good description and fails a bad one" || fail "eval grader"
+
+out="$(python3 "$REPO/scripts/todays-prompts.py" "$REPO/tests/fixtures/review" 2026-12-04)"
+[ "$(grep -c '^- ' <<<"$out")" = 6 ] && ! grep -q "secret tool output\|from yesterday" <<<"$out" && ok "the nightly review reads only that day's prompts, never tool output" || fail "todays-prompts: $out"
+
 echo "PASS $pass/$pass"

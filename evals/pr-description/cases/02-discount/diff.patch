@@ -1,0 +1,13 @@
+diff --git a/cart.py b/cart.py
+--- a/cart.py
++++ b/cart.py
+@@ -11,3 +11,10 @@ class Item:
+ def subtotal_cents(items: list[Item]) -> int:
+     return sum(i.unit_price_cents * i.quantity for i in items)
++
++
++def total_cents(items: list[Item]) -> int:
++    subtotal = subtotal_cents(items)
++    if subtotal >= 5000:
++        return subtotal * 9 // 10
++    return subtotal

@@ -1,0 +1,6 @@
+diff --git a/shop/orders/export.py b/shop/orders/export.py
+--- a/shop/orders/export.py
++++ b/shop/orders/export.py
+@@ -14,7 +14,7 @@ def export_csv(orders: list[Order]) -> str:
+-        rows.append([o.id, o.created_at.isoformat(), o.total_cents / 100])
++        rows.append([o.id, o.created_at.isoformat(), f"{o.total_cents // 100}.{o.total_cents % 100:02d}"])

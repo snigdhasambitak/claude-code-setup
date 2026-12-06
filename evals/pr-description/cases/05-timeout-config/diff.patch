@@ -1,0 +1,6 @@
+diff --git a/shop/settings.py b/shop/settings.py
+--- a/shop/settings.py
++++ b/shop/settings.py
+@@ -8,4 +8,4 @@ DATABASE_URL = os.environ["DATABASE_URL"]
+-SEARCH_TIMEOUT_SECONDS = 2
++SEARCH_TIMEOUT_SECONDS = int(os.environ.get("SEARCH_TIMEOUT_SECONDS", "2"))

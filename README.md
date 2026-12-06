@@ -19,7 +19,13 @@ Walkthrough: [How I set up Claude Code: context, instructions, memory and skills
 | `dot-claude/.gitignore` | Allowlist: ignores everything, then names what may be synced |
 | `dot-claude/.gitattributes` | Encrypts everything except the ignore and attribute files |
 | `scripts/startup-tokens.py` | Measures how much context each session starts with |
-| `tests/test.sh` | End-to-end test of the backup in a throwaway home folder |
+| `tests/test.sh` | Tests the backup, the hooks, the eval grader and the review collector |
+| `dot-claude/skills/artifact-registry/` | Skill for a company package registry: paths, credential, what a 401 means |
+| `dot-claude/skills/atlassian/` | Skill for Jira and Confluence: site facts, which writes go through the connector, story format |
+| `examples/feature-tests/` | A project with `AGENTS.md`, a `CLAUDE.md` that imports it, a reviewer subagent, a Stop hook that runs the tests and a hook that blocks pushes to main |
+| `evals/pr-description/` | An eval for one skill: cases, a grader, a runner and a re-grader |
+| `scripts/nightly-review.sh` | Reads the day's prompts and proposes memory and skill changes |
+| `templates/` | A brief and a handoff note |
 
 ## Set it up
 
@@ -69,6 +75,23 @@ make test
 ```
 
 It builds a fake home folder with a throwaway GPG key and a local bare repo as the remote, then checks the allowlist, the encryption, the secret guard, the offline retry and the restore. Needs `git`, `git-crypt`, `gpg` and `python3`.
+
+## Run the eval
+
+```sh
+./evals/pr-description/run.sh 3      # three runs per case, writes results/<time>/report.md
+./evals/pr-description/regrade.sh evals/pr-description/results/<run>   # after changing grade.py
+```
+
+It uses `claude -p` with your login and the skill as extra system prompt, with no tools.
+
+## Nightly review
+
+```sh
+./scripts/nightly-review.sh            # today, from ~/.claude/projects
+```
+
+Proposals go to `~/.claude/proposals/<date>.md`. Nothing else is changed.
 
 ## Measure your startup context
 

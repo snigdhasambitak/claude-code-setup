@@ -1,0 +1,9 @@
+diff --git a/requirements.txt b/requirements.txt
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -3,7 +3,7 @@ flask==3.1.0
+ gunicorn==23.0.0
+ psycopg==3.2.3
+-requests==2.32.2
++requests==2.32.4
+ sentry-sdk==2.19.0

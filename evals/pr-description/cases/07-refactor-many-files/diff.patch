@@ -1,0 +1,27 @@
+diff --git a/shop/cart/service.py b/shop/cart/service.py
+--- a/shop/cart/service.py
++++ b/shop/cart/service.py
+@@ -1,6 +1,6 @@
+-from shop.utils import money_fmt
++from shop.money import format_cents
+diff --git a/shop/orders/emails.py b/shop/orders/emails.py
+--- a/shop/orders/emails.py
++++ b/shop/orders/emails.py
+@@ -2,6 +2,6 @@
+-from shop.utils import money_fmt
++from shop.money import format_cents
+diff --git a/shop/invoices/pdf.py b/shop/invoices/pdf.py
+--- a/shop/invoices/pdf.py
++++ b/shop/invoices/pdf.py
+@@ -3,6 +3,6 @@
+-from shop.utils import money_fmt
++from shop.money import format_cents
+diff --git a/shop/utils.py b/shop/money.py
+rename from shop/utils.py
+rename to shop/money.py
+--- a/shop/utils.py
++++ b/shop/money.py
+@@ -1,4 +1,4 @@
+-def money_fmt(cents: int) -> str:
++def format_cents(cents: int) -> str:
+     return f"€{cents // 100},{cents % 100:02d}"

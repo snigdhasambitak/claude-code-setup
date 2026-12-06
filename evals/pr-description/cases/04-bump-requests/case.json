@@ -1,0 +1,1 @@
+{"context": "Security scanner flagged requests 2.32.2 for a credential leak on redirects, fixed in 2.32.4.", "must_mention": [["requests"], ["2.32.4", "security", "leak", "vulnerab"]]}
