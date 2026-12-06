@@ -1,0 +1,3 @@
+- [Staging DB is shared](staging-db-shared.md) — never run migrations against staging from a laptop
+- [Payment sandbox quirk](payment-sandbox-503.md) — sandbox returns 503 on Sundays, not a bug in our retry
+- [Release flow](release-flow.md) — tag on main, CI builds, no manual image pushes

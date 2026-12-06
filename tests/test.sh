@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# End-to-end test of the sync: allowlist, encryption, secret guard, offline retry and restore.
+set -euo pipefail
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+WORK="$(mktemp -d)"
+trap 'gpgconf --kill gpg-agent 2>/dev/null || true; rm -rf "$WORK"' EXIT
+
+export HOME="$WORK/home" GNUPGHOME="$WORK/gnupg" CLAUDE_SYNC_LOG="$WORK/sync.log" TMPDIR="$WORK"
+export GIT_CONFIG_GLOBAL="$WORK/gitconfig"
+mkdir -p "$HOME" "$GNUPGHOME" && chmod 700 "$GNUPGHOME"
+git config --global user.name "Demo User"
+git config --global user.email "demo@example.com"
+git config --global init.defaultBranch main
+
+pass=0
+ok() { echo "ok    $1"; pass=$((pass + 1)); }
+fail() { echo "FAIL  $1"; exit 1; }
+remote_files() { git -C "$WORK/remote.git" ls-tree -r --name-only main; }
+remote_head() { git -C "$WORK/remote.git" rev-parse main 2>/dev/null || echo none; }
+
+# A ~/.claude with the template plus the files that must never leave the laptop.
+cp -R "$REPO/dot-claude" "$HOME/.claude"
+C="$HOME/.claude"
+echo '{"token":"session"}' > "$C/.credentials.json"
+echo '{"display":"my prompt"}' > "$C/history.jsonl"
+echo '{}' > "$C/settings.local.json"
+echo '{"type":"user"}' > "$C/projects/-Users-me-code-shop-api/a-session.jsonl"
+mkdir -p "$C/shell-snapshots" && echo 'export TOKEN=x' > "$C/shell-snapshots/snap.sh"
+
+gpg --batch --pinentry-mode loopback --passphrase '' --quick-gen-key "Demo User <demo@example.com>" default default never 2>/dev/null
+FPR="$(gpg --list-keys --with-colons demo@example.com | awk -F: '/^fpr/{print $10; exit}')"
+
+git init -q --bare "$WORK/remote.git"
+cd "$C"
+git init -q
+git remote add origin "$WORK/remote.git"
+git-crypt init >/dev/null
+git-crypt add-gpg-user --trusted "$FPR" >/dev/null
+
+"$C/sync/push.sh"
+[ "$(remote_head)" != none ] && ok "first run pushes" || fail "first run pushes"
+
+files="$(remote_files)"
+for f in CLAUDE.md settings.json sync/push.sh skills/pr-description/SKILL.md projects/-Users-me-code-shop-api/memory/MEMORY.md; do
+  grep -qx "$f" <<<"$files" || fail "allowlisted file synced: $f"
+done
+ok "allowlisted files are synced"
+for f in .credentials.json history.jsonl settings.local.json projects/-Users-me-code-shop-api/a-session.jsonl shell-snapshots/snap.sh; do
+  grep -qx "$f" <<<"$files" && fail "never synced: $f"
+done
+ok "credentials, history, transcripts and local settings stay local"
+
+git -C "$WORK/remote.git" show main:CLAUDE.md | head -c 9 | grep -q GITCRYPT && ok "CLAUDE.md is encrypted on the remote" || fail "CLAUDE.md is encrypted on the remote"
+git -C "$WORK/remote.git" show main:.gitignore | grep -q '^!CLAUDE.md$' && ok ".gitignore stays readable" || fail ".gitignore stays readable"
+
+before="$(remote_head)"
+key="AKIA""IOSFODNN7EXAMPLE"
+echo "aws key for later: $key" >> "$C/projects/-Users-me-code-shop-api/memory/release-flow.md"
+"$C/sync/push.sh"
+[ "$(remote_head)" = "$before" ] && ok "a staged AWS key blocks the sync" || fail "a staged AWS key blocks the sync"
+grep -q "blocked, possible secret in: projects/-Users-me-code-shop-api/memory/release-flow.md" "$CLAUDE_SYNC_LOG" && ok "the block is logged with the file name" || fail "the block is logged"
+git -C "$C" checkout -q -- projects/-Users-me-code-shop-api/memory/release-flow.md
+
+git -C "$C" remote set-url origin "$WORK/offline.git"
+echo "- [Offline note](offline.md) — written on a plane" >> "$C/projects/-Users-me-code-shop-api/memory/MEMORY.md"
+"$C/sync/push.sh"
+grep -q "push failed" "$CLAUDE_SYNC_LOG" && ok "an offline push is logged, the commit stays local" || fail "offline push logged"
+git -C "$C" remote set-url origin "$WORK/remote.git"
+"$C/sync/push.sh"
+git -C "$WORK/remote.git" show main:projects/-Users-me-code-shop-api/memory/MEMORY.md >/dev/null
+[ "$(remote_head)" = "$(git -C "$C" rev-parse HEAD)" ] && ok "the next run pushes it with nothing new to commit" || fail "retry after offline"
+
+git clone -q "$WORK/remote.git" "$WORK/restore"
+head -c 9 "$WORK/restore/CLAUDE.md" | grep -q GITCRYPT && ok "a fresh clone is unreadable without the key" || fail "fresh clone unreadable"
+(cd "$WORK/restore" && git-crypt unlock >/dev/null)
+head -1 "$WORK/restore/CLAUDE.md" | grep -qx "# How I work" && ok "git-crypt unlock with the GPG key restores it" || fail "unlock restores"
+grep -q "Offline note" "$WORK/restore/projects/-Users-me-code-shop-api/memory/MEMORY.md" && ok "the restored memory has the latest note" || fail "restored memory"
+
+out="$(python3 "$REPO/scripts/startup-tokens.py" "$REPO/tests/fixtures/projects")"
+grep -q "^2026-11         3   32503  31204$" <<<"$out" && ok "startup-tokens reads only the first request of each session" || fail "startup-tokens: $out"
+
+echo "PASS $pass/$pass"

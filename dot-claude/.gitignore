@@ -1,0 +1,16 @@
+*
+!.gitignore
+!.gitattributes
+!README.md
+!CLAUDE.md
+!settings.json
+!sync/
+!sync/**
+!skills/
+!skills/**
+!projects/
+!projects/*/
+!projects/*/memory/
+!projects/*/memory/**
+!.git-crypt/
+!.git-crypt/**
