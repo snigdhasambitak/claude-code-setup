@@ -4,7 +4,7 @@ A working template for `~/.claude`: global instructions, skills, project memory,
 
 Everything here is an example with invented names. Copy what you need.
 
-Walkthrough: [How I set up Claude Code: context, instructions, memory and skills](https://snigdhasambit.com/blog/claude-code-setup/)
+Walkthrough: [AI Agents That Learn From Every Mistake: The Engineer's Setup](https://snigdhasambit.com/blog/claude-code-setup/)
 
 ## What is in it
 
