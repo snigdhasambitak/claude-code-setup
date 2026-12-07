@@ -20,7 +20,7 @@ Everything is pulled and published through `artifacts.example.com`. Never fix a 
 
 ## Credential
 
-The token is in `~/.netrc` (mode 600). pip, uv, npm and curl read it. It is never in an environment variable, a URL or a repo, because those end up in logs and transcripts.
+The token is in `~/.netrc` (mode 600). pip and uv read it, and so does `curl -n`. It is never in an environment variable, a URL or a repo, because those end up in logs and transcripts.
 
 ## Reading errors
 
