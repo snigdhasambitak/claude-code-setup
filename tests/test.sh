@@ -114,4 +114,31 @@ python3 "$REPO/evals/pr-description/grade.py" "$REPO/evals/pr-description/cases/
 out="$(python3 "$REPO/scripts/todays-prompts.py" "$REPO/tests/fixtures/review" 2026-12-04)"
 [ "$(grep -c '^- ' <<<"$out")" = 6 ] && ! grep -q "secret tool output\|from yesterday" <<<"$out" && ok "the nightly review reads only that day's prompts, never tool output" || fail "todays-prompts: $out"
 
+# The monthly audit: stub claude so the test checks what is sent, not what a model answers.
+code="$WORK/code/shop-api"
+mkdir -p "$WORK/code" "$WORK/bin" && cp -R "$REPO/tests/fixtures/stale/shop-api" "$code"
+folder="$(python3 -c 'import re,sys; print(re.sub(r"[^A-Za-z0-9]", "-", sys.argv[1]))' "$code")"
+audit_home="$WORK/audit-home"
+mkdir -p "$audit_home/projects/$folder" "$audit_home/skills/demo"
+cp -R "$REPO/tests/fixtures/stale/memory" "$audit_home/projects/$folder/memory"
+touch -t 202601010000 "$audit_home/projects/$folder/memory/payments-migration.md" "$audit_home/projects/$folder/memory/run-tests.md"
+echo "# How I work" > "$audit_home/CLAUDE.md" && echo "demo skill" > "$audit_home/skills/demo/SKILL.md"
+cat > "$WORK/bin/claude" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$@" "---" >> "$CALLS"
+[ -f stale.md ] && cat stale.md
+[ -f CLAUDE.md ] && [ -f .claude/skills/demo/SKILL.md ] && echo "audit saw CLAUDE.md and skills"
+exit 0
+STUB
+chmod +x "$WORK/bin/claude"
+export CALLS="$WORK/calls.txt"
+PATH="$WORK/bin:$PATH" CLAUDE_AUDIT_DIR="$WORK/audits" bash "$REPO/scripts/monthly-audit.sh" "$audit_home" 30 >/dev/null
+out="$WORK/audits/$(date +%F)"
+grep -q "audit saw CLAUDE.md and skills" "$out/instructions.md" && ok "the audit runs on a copy of the instructions and skills" || fail "audit input"
+grep -q "^## payments-migration.md" "$out/memory.md" && grep -q "^## run-tests.md" "$out/memory.md" && ! grep -q "fresh-note" "$out/memory.md" && \
+  ok "the memory check gets notes older than 30 days and skips fresh ones" || fail "stale selection: $(cat "$out/memory.md")"
+grep -qx "Repo: $code" "$out/memory.md" && grep -A1 -x -- "--add-dir" "$CALLS" | grep -qx "$code" && ok "each note is matched to its repo, which the check may read" || fail "repo mapping"
+[ "$(grep -cx -- "--no-session-persistence" "$CALLS")" = 2 ] && grep -A3 -x -- "--disallowedTools" "$CALLS" | grep -qx Edit && \
+  grep -qx -- "--tools" "$CALLS" && ! grep -qx -e Edit -e Write -e Bash <<<"$(sed -n '/^--tools$/,/^--allowedTools$/p' "$CALLS")" && ok "both runs are read-only and leave no session behind" || fail "read-only flags"
+
 echo "PASS $pass/$pass"

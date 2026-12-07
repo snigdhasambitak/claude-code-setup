@@ -1,0 +1,3 @@
+- [Payments migration](payments-migration.md): new code calls client_v1 until v2 is done
+- [Run tests](run-tests.md): make test, not pytest
+- [Fresh note](fresh-note.md): releases on Thursdays
