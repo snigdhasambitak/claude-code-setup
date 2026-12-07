@@ -49,7 +49,6 @@ Rules for every project. Project files (AGENTS.md, CLAUDE.md) add to these.
 
 - Never print secrets or dump the environment. Read one named value at a time.
 - Ask before anything that is hard to undo: pushing to a default branch, deleting data, sending or posting anywhere.
-- Do not put your own name or the tool's name in anything that lands in a real system: resource names, branches, commits.
 
 ## 10. Writing
 
