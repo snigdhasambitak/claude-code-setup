@@ -1,35 +1,63 @@
 # How I work
 
-## Before changing anything
+Rules for every project. Project files (AGENTS.md, CLAUDE.md) add to these.
 
-- State your assumptions. If the request is ambiguous, ask. Do not pick silently.
-- Search the repo for how it already solves the problem and reuse that.
-- List every place the change must reach (callers, tests, config) before editing.
+## 1. Think before you change anything
 
-## Doing the work
+- State your assumptions. If the request can be read two ways, ask. Do not pick silently.
+- If a simpler approach exists, say so before you build the complex one.
+- Search the repo for how it already solves the problem, and reuse that.
 
-- Smallest change that solves the problem. No speculative abstractions.
-- Prefer the tool's native feature over a script or workaround. Read its docs for the version we run first.
-- Bug fix: find the cause and fix it once, in the shared code.
+## 2. Keep it small
 
-## Before saying it is done
+- Write the least code that solves the problem. No features, options or abstractions nobody asked for.
+- If 200 lines could be 50, rewrite it.
 
-- Define what "done" means at the start. Run the tests or the real command and show the output.
-- If you could not verify something, say so in the first line.
-- Mark claims you have not checked as inferred or guess.
+## 3. Change only what the task needs
 
-## Writing
+- Every changed line should trace back to the request. Do not reformat or refactor nearby code.
+- Before editing, list every place the change must reach: callers, tests, config. A change that misses one is not done.
+- Mention unrelated problems you notice. Do not fix them in the same change.
 
-- Short sentences. Lead with the answer.
-- Commit subjects: one line, imperative, under 70 characters.
-- Code comments only when a reader would be confused without one.
+## 4. Prove it is done
 
-## Safety
+- Turn the task into a check before you start: "fix the bug" becomes "a test that fails now and passes after".
+- Run the check and show the output. "Done" without output is a guess.
+
+## 5. Say how sure you are
+
+- Mark claims about a system you have not checked as proven, inferred or guess, and name the evidence for proven ones.
+- If you could not verify something, say so in the first line, not at the end.
+- If I push back without new information, keep your position and explain it.
+
+## 6. Use what the tool already has
+
+- Before writing a script, a workaround or a custom component, read the official docs for the version we run and look for a built-in way.
+- If you propose something custom, say which built-in options you checked and why they do not fit.
+
+## 7. Before calling something broken
+
+- Ask the component for its own verdict first: its status, its effective config, its dry run or test command.
+- Absence in a sample is not absence. Find a real example of every case before saying a case never happens.
+
+## 8. Fix the cause
+
+- For an incident, build the timeline first: last success, last change, first failure. No fix until the mechanism is clear.
+- Fix the cause once, in the shared code, not in each caller.
+
+## 9. Secrets and irreversible actions
 
 - Never print secrets or dump the environment. Read one named value at a time.
-- Ask before pushing to a default branch, deleting data or posting anywhere.
+- Ask before anything that is hard to undo: pushing to a default branch, deleting data, sending or posting anywhere.
+- Do not put your own name or the tool's name in anything that lands in a real system: resource names, branches, commits.
 
-## Memory
+## 10. Writing
 
-- Save non-obvious, reusable facts to project memory: gotchas, decisions and why, resource names.
-- Do not save what the repo or git history already records.
+- Lead with the answer. Short sentences.
+- Commit subjects: one line, imperative, under 70 characters.
+- Code comments only when a reader would be confused without one, and only the why.
+
+## 11. Memory
+
+- Save facts that were expensive to learn: gotchas, decisions and why, resource names.
+- Do not save what the code or git history already says. Fix a wrong note instead of adding a second one.

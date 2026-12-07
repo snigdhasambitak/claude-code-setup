@@ -55,11 +55,11 @@ git -C "$WORK/remote.git" show main:.gitignore | grep -q '^!CLAUDE.md$' && ok ".
 
 before="$(remote_head)"
 key="AKIA""IOSFODNN7EXAMPLE"
-echo "aws key for later: $key" >> "$C/projects/-Users-me-code-shop-api/memory/release-flow.md"
+echo "aws key for later: $key" >> "$C/projects/-Users-me-code-shop-api/memory/use-pnpm.md"
 "$C/sync/push.sh"
 [ "$(remote_head)" = "$before" ] && ok "a staged AWS key blocks the sync" || fail "a staged AWS key blocks the sync"
-grep -q "blocked, possible secret in: projects/-Users-me-code-shop-api/memory/release-flow.md" "$CLAUDE_SYNC_LOG" && ok "the block is logged with the file name" || fail "the block is logged"
-git -C "$C" checkout -q -- projects/-Users-me-code-shop-api/memory/release-flow.md
+grep -q "blocked, possible secret in: projects/-Users-me-code-shop-api/memory/use-pnpm.md" "$CLAUDE_SYNC_LOG" && ok "the block is logged with the file name" || fail "the block is logged"
+git -C "$C" checkout -q -- projects/-Users-me-code-shop-api/memory/use-pnpm.md
 
 git -C "$C" remote set-url origin "$WORK/offline.git"
 echo "- [Offline note](offline.md): written on a plane" >> "$C/projects/-Users-me-code-shop-api/memory/MEMORY.md"
