@@ -27,7 +27,7 @@ if [ -s "$WORK/memory/stale.md" ]; then
 Check each note against that repo as it is today: the files, commands, versions and config it names.
 Give each note one verdict: keep, update or delete. Quote the evidence: a file and line, or what is missing.
 For update, give the new note text. If the repo cannot settle it, say keep and why.
-Do not edit anything. Write only the list, as markdown." "${HEADLESS[@]}" "${repos[@]}" \
+Do not edit anything. Write only the list, as markdown with a heading per note and no bold." "${HEADLESS[@]}" "${repos[@]}" \
     --tools Read Glob Grep --allowedTools Read Glob Grep > "$OUT/memory.md")
 fi
 echo "Reports written to $OUT"
