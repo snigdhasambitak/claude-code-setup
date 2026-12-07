@@ -1,6 +1,6 @@
 ---
 name: atlassian
-description: Use when reading or writing Jira issues or Confluence pages, including writing stories and acceptance criteria. Carries the site facts so no discovery call is needed, which writes are allowed through the connector, and the house style for stories.
+description: Use when reading or writing Jira issues or Confluence pages, including writing stories and acceptance criteria. Carries the site facts so no discovery call is needed, when writes need confirmation, and the house style for stories.
 ---
 
 # Jira and Confluence
@@ -13,8 +13,8 @@ description: Use when reading or writing Jira issues or Confluence pages, includ
 ## What goes through the connector
 
 - Reading and searching Jira and Confluence: yes.
-- Jira writes (comments, transitions, new issues): yes. Jira shows only the user as the author.
-- Confluence writes: no. Confluence labels connector edits as made by the assistant with the user, and the label stays on the page for good. Draft the text and give it to the user, or edit through the user's own browser session after asking.
+- Jira and Confluence writes: yes, after the user confirms each one. Show the exact text before you write.
+- Before the first write on a new site, check how the page or issue history shows it. Some products show an edit made through a connector as made by the app together with the user. If the user wants edits to appear under their own name only, draft the text for them to paste, or edit in their own browser session.
 
 ## Writing a story
 
